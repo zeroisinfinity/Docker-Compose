@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#111827">
+
+    <title>Compose Lab | Task Manager</title>
+
+    <style>
+        /* =========================
+           DESIGN SYSTEM
+        ========================== */
+
+        :root {
+            --navy: #111827;
+            --navy-light: #1f2937;
+            --blue: #2563eb;
+            --blue-dark: #1d4ed8;
+            --blue-light: #eff6ff;
+
+            --background: #f3f5f8;
+            --white: #ffffff;
+            --text: #172033;
+            --muted: #64748b;
+            --border: #e5eaf1;
+
+            --green: #059669;
+            --green-bg: #ecfdf5;
+
+            --orange: #d97706;
+            --orange-bg: #fffbeb;
+
+            --red: #dc2626;
+            --red-bg: #fef2f2;
+
+            --shadow: 0 8px 30px rgba(15, 23, 42, 0.045);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family:
+                Inter, -apple-system, BlinkMacSystemFont,
+                "Segoe UI", sans-serif;
+
+            background: var(--background);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        button,
+        input,
+        textarea,
+        select {
+            font: inherit;
+        }
+
+        /* =========================
+           HEADER
+        ========================== */
+
+        .header {
+            background: var(--navy);
+            color: var(--white);
+
+            padding: 17px 6%;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            border-bottom: 1px solid #293449;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 39px;
+            height: 39px;
+
+            background: var(--blue);
+            border-radius: 10px;
+
+            display: grid;
+            place-items: center;
+        }
+
+        .brand-icon svg {
+            width: 23px;
+            height: 23px;
+        }
+
+        .brand-name {
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: 1.1px;
+        }
+
+        .brand-subtitle {
+            color: #9ca3af;
+            font-size: 10px;
+            margin-top: 3px;
+            letter-spacing: 0.7px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .environment {
+            font-size: 11px;
+            color: #cbd5e1;
+            background: #273449;
+
+            padding: 7px 11px;
+            border-radius: 6px;
+        }
+
+        .system-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+
+            font-size: 11px;
+            font-weight: 700;
+            color: #d1fae5;
+        }
+
+        .system-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #34d399;
+            box-shadow: 0 0 0 4px #34d39920;
+        }
+
+        /* =========================
+           MAIN LAYOUT
+        ========================== */
+
+        .container {
+            width: min(1160px, 92%);
+            margin: 38px auto;
+        }
+
+        /* =========================
+           PAGE INTRODUCTION
+        ========================== */
+
+        .page-heading {
+            margin-bottom: 27px;
+            animation: fadeUp 0.5s ease both;
+        }
+
+        .breadcrumb {
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 13px;
+        }
+
+        .page-heading h1 {
+            font-size: clamp(25px, 4vw, 33px);
+            letter-spacing: -1px;
+            margin-bottom: 8px;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        /* =========================
+           STATUS OVERVIEW
+        ========================== */
+
+        .section-heading {
+            font-size: 13px;
+            font-weight: 750;
+            color: #475569;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 13px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+
+            margin-bottom: 29px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+
+            padding: 19px;
+
+            box-shadow: var(--shadow);
+
+            transition:
+                transform 0.2s ease,
+                box-shadow 0.2s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px #0f172a0d;
+        }
+
+        .stat-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 13px;
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .stat-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+
+            display: grid;
+            place-items: center;
+        }
+
+        .stat-icon svg {
+            width: 17px;
+            height: 17px;
+        }
+
+        .icon-total {
+            color: var(--blue);
+            background: var(--blue-light);
+        }
+
+        .icon-pending {
+            color: var(--orange);
+            background: var(--orange-bg);
+        }
+
+        .icon-processing {
+            color: #0369a1;
+            background: #e0f2fe;
+        }
+
+        .icon-completed {
+            color: var(--green);
+            background: var(--green-bg);
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .stat-description {
+            color: #94a3b8;
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        /* =========================
+           CONTENT GRID
+        ========================== */
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 0.88fr 1.12fr;
+            gap: 21px;
+            align-items: start;
+        }
+
+        .card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+
+            padding: 23px;
+
+            box-shadow: var(--shadow);
+            min-width: 0;
+
+            animation: fadeUp 0.6s ease both;
+        }
+
+        .card-header {
+            margin-bottom: 22px;
+        }
+
+        .card-header h2 {
+            font-size: 17px;
+            font-weight: 750;
+            margin-bottom: 6px;
+        }
+
+        .card-header p {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        /* =========================
+           FORM
+        ========================== */
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-label {
+            display: block;
+            color: #475569;
+
+            font-size: 11px;
+            font-weight: 750;
+            letter-spacing: 0.5px;
+
+            margin-bottom: 8px;
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+
+            padding: 12px 13px;
+
+            background: #fbfcfe;
+            color: var(--text);
+
+            border: 1px solid #dce3ec;
+            border-radius: 8px;
+
+            font-size: 13px;
+            outline: none;
+
+            transition:
+                border-color 0.2s ease,
+                box-shadow 0.2s ease,
+                background 0.2s ease;
+        }
+
+        input:hover,
+        textarea:hover,
+        select:hover {
+            border-color: #b8c5d6;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            background: var(--white);
+            border-color: var(--blue);
+
+            box-shadow: 0 0 0 3px #2563eb18;
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: #a0acbc;
+        }
+
+        textarea {
+            min-height: 110px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        .field-hint {
+            color: #94a3b8;
+            font-size: 10px;
+            margin-top: 6px;
+            text-align: right;
+        }
+
+        .submit-button {
+            width: 100%;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+
+            padding: 13px 16px;
+
+            background: var(--blue);
+            color: var(--white);
+
+            border: none;
+            border-radius: 8px;
+
+            font-size: 13px;
+            font-weight: 750;
+
+            cursor: pointer;
+
+            transition:
+                background 0.2s ease,
+                transform 0.2s ease,
+                box-shadow 0.2s ease;
+        }
+
+        .submit-button:hover {
+            background: var(--blue-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px #2563eb30;
+        }
+
+        .submit-button:active {
+            transform: translateY(0);
+        }
+
+        .submit-button svg {
+            width: 17px;
+            height: 17px;
+        }
+
+        .form-note {
+            margin-top: 13px;
+            color: #94a3b8;
+            font-size: 10px;
+            text-align: center;
+        }
+
+        /* =========================
+           FLASH MESSAGES
+        ========================== */
+
+        .flash-messages {
+            margin-bottom: 17px;
+        }
+
+        .flash {
+            padding: 11px 14px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-size: 12px;
+            animation: fadeUp 0.3s ease both;
+        }
+
+        .flash-success {
+            background: var(--green-bg);
+            color: #047857;
+            border: 1px solid #a7f3d0;
+        }
+
+        .flash-error {
+            background: var(--red-bg);
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+        }
+
+        /* =========================
+           TASK LIST
+        ========================== */
+
+        .task-list-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .task-list-header .card-header {
+            margin-bottom: 0;
+        }
+
+        .task-count {
+            background: var(--blue-light);
+            color: var(--blue-dark);
+
+            padding: 6px 10px;
+            border-radius: 6px;
+
+            font-size: 11px;
+            font-weight: 750;
+            white-space: nowrap;
+        }
+
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .task {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+
+            padding: 16px;
+
+            transition:
+                border-color 0.2s ease,
+                box-shadow 0.2s ease,
+                transform 0.2s ease;
+
+            animation: fadeUp 0.4s ease both;
+        }
+
+        .task:hover {
+            border-color: #b8cdec;
+            box-shadow: 0 5px 17px #0f172a09;
+            transform: translateY(-2px);
+        }
+
+        .task-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+
+            margin-bottom: 10px;
+        }
+
+        .task-title {
+            font-size: 13px;
+            line-height: 1.5;
+            font-weight: 750;
+            overflow-wrap: anywhere;
+        }
+
+        .task-description {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.65;
+
+            margin-bottom: 13px;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+        }
+
+        .task-meta {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        /* STATUS BADGES */
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+
+            padding: 5px 9px;
+            border-radius: 5px;
+
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+
+            white-space: nowrap;
+        }
+
+        .badge-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .status-pending {
+            color: #a16207;
+            background: #fef3c7;
+        }
+
+        .status-processing {
+            color: #0369a1;
+            background: #e0f2fe;
+        }
+
+        .status-completed {
+            color: #047857;
+            background: #d1fae5;
+        }
+
+        .status-failed {
+            color: #b91c1c;
+            background: #fee2e2;
+        }
+
+        .priority {
+            color: #475569;
+            background: #f1f5f9;
+        }
+
+        /* ANIMATION FOR PROCESSING STATUS */
+
+        .status-processing .badge-dot {
+            animation: pulse 1.4s ease-in-out infinite;
+        }
+
+        /* =========================
+           EMPTY STATE
+        ========================== */
+
+        .empty-state {
+            text-align: center;
+
+            border: 1px dashed #cbd5e1;
+            border-radius: 10px;
+
+            padding: 37px 17px;
+        }
+
+        .empty-icon {
+            width: 52px;
+            height: 52px;
+
+            background: #eff6ff;
+            color: var(--blue);
+
+            display: grid;
+            place-items: center;
+
+            margin: 0 auto 14px;
+            border-radius: 13px;
+        }
+
+        .empty-icon svg {
+            width: 25px;
+            height: 25px;
+        }
+
+        .empty-state h3 {
+            font-size: 13px;
+            margin-bottom: 7px;
+        }
+
+        .empty-state p {
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        /* =========================
+           FOOTER
+        ========================== */
+
+        .footer {
+            padding: 32px 15px;
+            text-align: center;
+
+            color: #94a3b8;
+            font-size: 10px;
+            letter-spacing: 1px;
+        }
+
+        /* =========================
+           ANIMATIONS
+        ========================== */
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.35;
+                transform: scale(0.8);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* =========================
+           RESPONSIVE
+        ========================== */
+
+        @media (max-width: 850px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header {
+                padding: 14px 4%;
+            }
+
+            .brand-name {
+                font-size: 13px;
+            }
+
+            .brand-subtitle {
+                font-size: 9px;
+            }
+
+            .environment {
+                display: none;
+            }
+
+            .container {
+                width: 92%;
+                margin: 27px auto;
+            }
+
+            .card {
+                padding: 18px;
+            }
+
+            .hero {
+                margin-bottom: 23px;
+            }
+
+            .stats-grid {
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 14px;
+            }
+
+            .stat-value {
+                font-size: 24px;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+    <!-- =========================
+         TOP NAVIGATION
+    ========================== -->
+
+    <header class="header">
+
+        <div class="brand">
+
+            <div class="brand-icon">
+
+                <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="white"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
+                    <path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/>
+                    <path d="m4 7.5 8 4.5 8-4.5"/>
+                    <path d="M12 12v9"/>
+                </svg>
+
+            </div>
+
+            <div>
+
+                <div class="brand-name">
+                    COMPOSE LAB
+                </div>
+
+                <div class="brand-subtitle">
+                    TASK MANAGEMENT SYSTEM
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="header-right">
+
+            <span class="environment">
+                DEVELOPMENT ENVIRONMENT
+            </span>
+
+            <div class="system-indicator">
+                <span class="system-dot"></span>
+                TASK WORKSPACE
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <main class="container">
+
+
+        <!-- =========================
+             PAGE INTRODUCTION
+        ========================== -->
+
+        <section class="page-heading">
+
+            <div class="breadcrumb">
+                WORKSPACE &nbsp; / &nbsp; OVERVIEW
+            </div>
+
+            <h1>Task Dashboard</h1>
+
+            <p>
+                Create tasks, monitor their execution and track
+                background processing across your application.
+            </p>
+
+        </section>
+
+
+        <!-- =========================
+             PREPARE TASK DATA
+        ========================== -->
+
+        {% set task_list = tasks|list %}
+
+
+        <!-- =========================
+             TASK STATUS OVERVIEW
+        ========================== -->
+
+        <section>
+
+            <div class="section-heading">
+                Task Status Overview
+            </div>
+
+
+            <div class="stats-grid">
+
+
+                <!-- TOTAL -->
+
+                <div class="stat-card">
+
+                    <div class="stat-top">
+
+                        <span class="stat-label">
+                            Total Tasks
+                        </span>
+
+                        <span class="stat-icon icon-total">
+
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <rect x="4" y="3" width="16" height="18" rx="2"/>
+                                <path d="M8 8h8M8 12h8M8 16h5"/>
+                            </svg>
+
+                        </span>
+
+                    </div>
+
+                    <div class="stat-value" id="stat-total">
+                        {{ stats.total }}
+                    </div>
+
+                    <div class="stat-description">
+                        All submitted tasks
+                    </div>
+
+                </div>
+
+
+                <!-- PENDING -->
+
+                <div class="stat-card">
+
+                    <div class="stat-top">
+
+                        <span class="stat-label">
+                            Pending
+                        </span>
+
+                        <span class="stat-icon icon-pending">
+
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                            >
+                                <circle cx="12" cy="12" r="9"/>
+                                <path d="M12 7v5l3 2"/>
+                            </svg>
+
+                        </span>
+
+                    </div>
+
+                    <div class="stat-value" id="stat-pending">
+                        {{ stats.pending }}
+                    </div>
+
+                    <div class="stat-description">
+                        Waiting in queue
+                    </div>
+
+                </div>
+
+
+                <!-- PROCESSING -->
+
+                <div class="stat-card">
+
+                    <div class="stat-top">
+
+                        <span class="stat-label">
+                            Processing
+                        </span>
+
+                        <span class="stat-icon icon-processing">
+
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>
+                                <path d="m5.6 5.6 2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/>
+                                <circle cx="12" cy="12" r="4"/>
+                            </svg>
+
+                        </span>
+
+                    </div>
+
+                    <div class="stat-value" id="stat-processing">
+                        {{ stats.processing }}
+                    </div>
+
+                    <div class="stat-description">
+                        Currently executing
+                    </div>
+
+                </div>
+
+
+                <!-- COMPLETED -->
+
+                <div class="stat-card">
+
+                    <div class="stat-top">
+
+                        <span class="stat-label">
+                            Completed
+                        </span>
+
+                        <span class="stat-icon icon-completed">
+
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <circle cx="12" cy="12" r="9"/>
+                                <path d="m8 12 2.5 2.5L16 9"/>
+                            </svg>
+
+                        </span>
+
+                    </div>
+
+                    <div class="stat-value" id="stat-completed">
+                        {{ stats.completed }}
+                    </div>
+
+                    <div class="stat-description">
+                        Successfully processed
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+             FLASH MESSAGES
+        ========================== -->
+
+        <section class="flash-messages">
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+
+                {% for category, message in messages %}
+
+                    <div class="flash flash-{{ category }}">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+
+            {% endwith %}
+
+        </section>
+
+
+        <!-- =========================
+             MAIN CONTENT
+        ========================== -->
+
+        <section class="content-grid">
+
+
+            <!-- CREATE TASK -->
+
+            <div class="card">
+
+                <div class="card-header">
+
+                    <h2>Create New Task</h2>
+
+                    <p>
+                        Add a task and send it to the background
+                        processing queue.
+                    </p>
+
+                </div>
+
+
+                <form
+                    action="{{ url_for('create_task') }}"
+                    method="POST"
+                >
+
+
+                    <div class="form-group">
+
+                        <label
+                            class="form-label"
+                            for="title"
+                        >
+                            TASK TITLE
+                        </label>
+
+                        <input
+                            type="text"
+                            id="title"
+                            name="title"
+                            placeholder="e.g. Learn Docker Compose"
+                            maxlength="150"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label
+                            class="form-label"
+                            for="description"
+                        >
+                            TASK DESCRIPTION
+                        </label>
+
+                        <textarea
+                            id="description"
+                            name="description"
+                            placeholder="Describe what needs to be done..."
+                            maxlength="1000"
+                        ></textarea>
+
+                        <div class="field-hint">
+                            Maximum 1000 characters
+                        </div>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label
+                            class="form-label"
+                            for="priority"
+                        >
+                            PRIORITY LEVEL
+                        </label>
+
+                        <select
+                            id="priority"
+                            name="priority"
+                        >
+
+                            <option value="low">
+                                Low
+                            </option>
+
+                            <option
+                                value="medium"
+                                selected
+                            >
+                                Medium
+                            </option>
+
+                            <option value="high">
+                                High
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <button
+                        type="submit"
+                        class="submit-button"
+                    >
+
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <path d="M12 5v14M5 12h14"/>
+                        </svg>
+
+                        Submit Task
+
+                    </button>
+
+
+                    <div class="form-note">
+                        Tasks are processed asynchronously by a worker.
+                    </div>
+
+                </form>
+
+            </div>
+
+
+            <!-- TASK ACTIVITY -->
+
+            <div class="card">
+
+
+                <div class="task-list-header">
+
+                    <div class="card-header">
+
+                        <h2>Task Activity</h2>
+
+                        <p>
+                            Current status of submitted tasks.
+                        </p>
+
+                    </div>
+
+                    <span class="task-count" id="task-total">
+                        {{ stats.total }} TOTAL
+                    </span>
+
+                </div>
+
+
+                <div class="task-list">
+
+
+                    {% for task in task_list %}
+
+                        {% set current_status = task.status|lower %}
+
+
+                        <article class="task" data-task-id="{{ task.id }}">
+
+                            <div class="task-top">
+
+                                <h3 class="task-title">
+                                    {{ task.title }}
+                                </h3>
+
+
+                                <span class="badge status-{{ current_status }}" data-task-status data-status="{{ current_status }}">
+
+                                    <span class="badge-dot"></span>
+
+                                    <span data-status-label>{{ current_status }}</span>
+
+                                </span>
+
+                            </div>
+
+
+                            <p class="task-description">
+
+                                {{ task.description or "No description provided." }}
+
+                            </p>
+
+
+                            <div class="task-meta">
+
+                                <span class="badge priority">
+
+                                    {{ task.priority }} priority
+
+                                </span>
+
+                            </div>
+
+                        </article>
+
+
+                    {% else %}
+
+
+                        <div class="empty-state">
+
+                            <div class="empty-icon">
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.7"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                >
+                                    <rect x="4" y="3" width="16" height="18" rx="2"/>
+                                    <path d="M8 8h8M8 12h5"/>
+                                </svg>
+
+                            </div>
+
+
+                            <h3>No tasks submitted yet</h3>
+
+                            <p>
+                                Your tasks and their processing status
+                                will appear here after submission.
+                            </p>
+
+                        </div>
+
+
+                    {% endfor %}
+
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+    </main>
+
+
+    <!-- =========================
+         FOOTER
+    ========================== -->
+
+    <footer class="footer">
+
+        COMPOSE LAB
+
+        &nbsp; · &nbsp;
+
+        PYTHON
+
+        &nbsp; · &nbsp;
+
+        MYSQL
+
+        &nbsp; · &nbsp;
+
+        REDIS
+
+        &nbsp; · &nbsp;
+
+        DOCKER
+
+    </footer>
+
+
+<script>
+    async function refreshDashboard() {
+        try {
+            const response = await fetch("/api/tasks", {
+                method: "GET",
+                headers: {
+                    "Accept": "application/json"
+                },
+                cache: "no-store"
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP Error: ${response.status}`);
+            }
+
+            const data = await response.json();
+            const stats = data.stats;
+            const tasks = data.tasks;
+
+            // Update dashboard counters.
+            document.getElementById("stat-total").textContent = stats.total;
+            document.getElementById("stat-pending").textContent = stats.pending;
+            document.getElementById("stat-processing").textContent = stats.processing;
+            document.getElementById("stat-completed").textContent = stats.completed;
+
+            // Update the Task Activity total.
+            document.getElementById("task-total").textContent = `${stats.total} TOTAL`;
+
+            // Create a lookup table using task IDs.
+            const tasksById = new Map(
+                tasks.map(task => [String(task.id), task])
+            );
+
+            // Update the status and styling of existing task cards.
+            const statusClasses = [
+                "status-pending",
+                "status-processing",
+                "status-completed",
+                "status-failed"
+            ];
+
+            document.querySelectorAll("[data-task-id]").forEach(card => {
+                const task = tasksById.get(card.dataset.taskId);
+
+                if (!task) {
+                    return;
+                }
+
+                const badge = card.querySelector("[data-task-status]");
+
+                if (!badge) {
+                    return;
+                }
+
+                const status = task.status.toLowerCase();
+                const statusLabel = badge.querySelector("[data-status-label]");
+
+                badge.classList.remove(...statusClasses);
+                badge.classList.add(`status-${status}`);
+                badge.dataset.status = status;
+
+                if (statusLabel) {
+                    statusLabel.textContent = status;
+                }
+            });
+
+        } catch (error) {
+            console.error("Dashboard refresh failed:", error);
+        } finally {
+            // Schedule the next refresh after the current request finishes.
+            window.setTimeout(refreshDashboard, 2000);
+        }
+    }
+
+    // Start polling immediately when the page loads.
+    refreshDashboard();
+</script>
+
+</body>
+
+</html>

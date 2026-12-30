@@ -1,0 +1,97 @@
+services:
+    # Flask API
+  api:
+    image: compose-lab:dev
+    build:
+      context: .
+    restart: unless-stopped
+
+    env_file:
+      - ./config/app.env
+
+    expose:
+      - "5000"
+
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+        - ./app:/app/app:ro
+
+    command: ["gunicorn", "--reload", "--bind=0.0.0.0:5000", "app.api:app"]
+
+  # Background worker
+  worker:
+    image: compose-lab:dev
+    restart: unless-stopped
+
+    env_file:
+      - ./config/app.env
+
+    command: ["python", "-m", "app.worker"]
+
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./app:/app/app:ro
+
+  # MySQL database
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+
+    env_file:
+      - ./config/mysql.env
+
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql:/docker-entrypoint-initdb.d:ro
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'mysqladmin ping -h 127.0.0.1 -uroot -p"$${MYSQL_ROOT_PASSWORD}" --silent'
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # Redis job queue
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+
+    command: ["redis-server", "--appendonly", "yes"]
+
+    volumes:
+      - redis_data:/data
+
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    # Nginx reverse proxy
+  nginx:
+    image: nginx:alpine
+    restart: unless-stopped
+
+    ports:
+      - "8081:80"
+
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+
+    depends_on:
+      api:
+        condition: service_started
+
+# Persistent storage
+volumes:
+  mysql_data:
+  redis_data:
